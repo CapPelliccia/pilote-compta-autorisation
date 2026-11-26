@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Autorisation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="carte"><div class="etat">
+    <div class="icone" id="icone"></div>
+    <h1 id="titre"></h1>
+    <p class="discret" id="texte"></p>
+  </div></div>
+</main>
+<script>
+  const p = new URLSearchParams(location.search);
+  const erreurs = {
+    refus: ["Accès non accordé", "Vous avez refusé l'accès. Rien n'est accessible. Vous pouvez rouvrir le lien reçu par e-mail si vous changez d'avis."],
+    permission: ["Case de lecture non cochée", "Pour que l'accès fonctionne, cochez la case autorisant la lecture des e-mails. Rouvrez le lien reçu par e-mail pour recommencer."],
+    invitation: ["Invitation non valable", "Ce lien a expiré ou a déjà été utilisé. Demandez à votre comptable de vous en renvoyer un."],
+    echange: ["Un problème est survenu", "La connexion n'a pas pu être finalisée. Rouvrez le lien reçu par e-mail pour réessayer."],
+    fournisseur: ["Lien incorrect", "Rouvrez le lien reçu par e-mail."],
+  };
+  const [titre, texte] = p.get("ok")
+    ? ["Merci, c'est fait !", `${p.get("cabinet") || "Votre comptable"} peut maintenant récupérer vos factures. Vous pouvez fermer cette page.`]
+    : erreurs[p.get("erreur")] || erreurs.echange;
+  document.getElementById("icone").textContent = p.get("ok") ? "✓" : "!";
+  document.getElementById("icone").className = "icone " + (p.get("ok") ? "ok" : "ko");
+  document.getElementById("titre").textContent = titre;
+  document.getElementById("texte").textContent = texte;
+</script>
+</body>
+</html>

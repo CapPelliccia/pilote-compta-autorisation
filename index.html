@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Autorisation d'accès à vos factures</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="carte" id="chargement"><p class="discret">Chargement de votre invitation…</p></div>
+
+  <div class="carte" id="invalide" hidden>
+    <div class="etat">
+      <div class="icone ko">✕</div>
+      <h1 id="invalide-titre">Invitation introuvable</h1>
+      <p class="discret" id="invalide-texte">Ce lien n'est pas valide. Demandez à votre comptable de vous en renvoyer un.</p>
+    </div>
+  </div>
+
+  <div class="carte" id="invitation" hidden>
+    <h1><span data-champ="nom_cabinet"></span> vous demande l'accès en lecture à vos e-mails</h1>
+    <p class="discret">Pour reprendre la comptabilité de <strong data-champ="nom_client"></strong>, sans que vous ayez à transférer vos factures une par une.</p>
+
+    <h2>Ce que cet accès permet</h2>
+    <ul>
+      <li class="oui">Lire vos e-mails pour repérer et récupérer les factures, reçus et justificatifs comptables.</li>
+    </ul>
+    <h2>Ce qu'il ne permet pas</h2>
+    <ul>
+      <li class="non">Envoyer un e-mail en votre nom.</li>
+      <li class="non">Modifier, déplacer, archiver ou supprimer un message.</li>
+      <li class="non">Accéder à votre mot de passe : vous vous connectez directement chez Google ou Microsoft.</li>
+    </ul>
+    <h2>Vos garanties</h2>
+    <ul>
+      <li class="oui">Seules les pièces comptables sont conservées par votre comptable, pour la tenue de votre comptabilité.</li>
+      <li class="oui">L'autorisation est chiffrée et n'est utilisable que depuis le poste de votre comptable.</li>
+      <li class="oui">Vous pouvez la retirer à tout moment : <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">compte Google</a> ou <a href="https://account.live.com/consent/Manage" target="_blank" rel="noopener">compte Microsoft</a>.</li>
+    </ul>
+
+    <div class="avertissement">
+      Avec Google, un écran « Google n'a pas validé cette application » peut apparaître : cliquez sur
+      <strong>Paramètres avancés</strong>, puis sur <strong>Accéder à …</strong>. Cochez ensuite la case autorisant la lecture des e-mails.
+    </div>
+
+    <label class="accord">
+      <input type="checkbox" id="accord">
+      <span>J'autorise <strong data-champ="nom_cabinet"></strong> à lire mes e-mails afin d'en extraire mes pièces comptables, dans les conditions décrites ci-dessus.</span>
+    </label>
+
+    <div class="boutons">
+      <a class="bouton" id="google" aria-disabled="true" href="#">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Continuer avec Google (Gmail)
+      </a>
+      <a class="bouton" id="microsoft" aria-disabled="true" href="#">
+        <svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M12 1h10v10H12z"/><path fill="#00a4ef" d="M1 12h10v10H1z"/><path fill="#ffb900" d="M12 12h10v10H12z"/></svg>
+        Continuer avec Microsoft (Outlook, Hotmail, 365)
+      </a>
+    </div>
+    <p class="discret" style="margin-top:16px">Invitation adressée à <span data-champ="email"></span>, valable jusqu'au <span data-champ="expire"></span>.</p>
+  </div>
+  <footer class="discret">Vous ne vous attendiez pas à ce message ? Ignorez-le simplement : rien ne sera accessible sans votre accord.</footer>
+</main>
+<script src="config.js"></script>
+<script>
+  const jeton = new URLSearchParams(location.search).get("i") || "";
+  const montrer = (id) => document.querySelectorAll("main > .carte").forEach((c) => (c.hidden = c.id !== id));
+
+  function invalide(titre, texte) {
+    document.getElementById("invalide-titre").textContent = titre;
+    document.getElementById("invalide-texte").textContent = texte;
+    montrer("invalide");
+  }
+
+  async function charger() {
+    if (!jeton) return invalide("Lien incomplet", "Ouvrez le lien reçu par e-mail en entier, ou demandez à votre comptable de le renvoyer.");
+    try {
+      const r = await fetch(`${window.PILOTE_FONCTION}/info?i=${encodeURIComponent(jeton)}`);
+      if (!r.ok) return invalide("Invitation introuvable", "Ce lien n'est pas valide. Demandez à votre comptable de vous en renvoyer un.");
+      const inv = await r.json();
+      if (inv.statut === "expiree") return invalide("Invitation expirée", "Ce lien n'est plus valable. Demandez à votre comptable de vous en renvoyer un.");
+      if (inv.statut !== "envoyee") return invalide("Accès déjà accordé", "Cette invitation a déjà été acceptée. Vous n'avez rien d'autre à faire.");
+      const valeurs = { ...inv, expire: new Date(inv.expire_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) };
+      document.querySelectorAll("[data-champ]").forEach((el) => (el.textContent = valeurs[el.dataset.champ] || ""));
+      for (const f of ["google", "microsoft"]) {
+        document.getElementById(f).href = `${window.PILOTE_FONCTION}/demarrer?i=${encodeURIComponent(jeton)}&f=${f}`;
+      }
+      montrer("invitation");
+    } catch (_) {
+      invalide("Service momentanément indisponible", "Réessayez dans quelques minutes.");
+    }
+  }
+
+  document.getElementById("accord").addEventListener("change", (e) => {
+    for (const f of ["google", "microsoft"]) document.getElementById(f).setAttribute("aria-disabled", String(!e.target.checked));
+  });
+  charger();
+</script>
+</body>
+</html>

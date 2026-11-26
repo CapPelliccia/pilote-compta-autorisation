@@ -1,0 +1,44 @@
+:root {
+  --fond: #f4f6f9; --carte: #ffffff; --texte: #1b2330; --texte-2: #5a6474; --bord: #e2e6ec;
+  --accent: #2456d6; --vert: #18794e; --vert-fond: #e5f5ec; --rouge: #b42318; --rouge-fond: #fdecea;
+  --orange-fond: #fff4e5; --orange: #8a4b00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #0f131a; --carte: #171c25; --texte: #e8ecf3; --texte-2: #9aa4b4; --bord: #2a313f;
+    --accent: #7ea4ff; --vert: #4cc38a; --vert-fond: #12301f; --rouge: #ff8a80; --rouge-fond: #3d1a18;
+    --orange-fond: #3a2a12; --orange: #f2b46b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fond); color: var(--texte);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  padding: 32px 16px 48px;
+}
+main { max-width: 600px; margin: 0 auto; }
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; padding: 28px; }
+h1 { font-size: 23px; line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em; }
+h2 { font-size: 15px; margin: 22px 0 8px; }
+p { margin: 0 0 12px; }
+.discret { color: var(--texte-2); font-size: 14px; }
+ul { margin: 0; padding-left: 0; list-style: none; }
+li { padding: 5px 0 5px 28px; position: relative; }
+li.oui::before, li.non::before { position: absolute; left: 0; top: 5px; font-weight: 700; width: 20px; text-align: center; }
+li.oui::before { content: "✓"; color: var(--vert); }
+li.non::before { content: "✕"; color: var(--rouge); }
+.avertissement { background: var(--orange-fond); color: var(--orange); border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 18px 0; }
+.accord { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 18px; font-size: 15px; cursor: pointer; }
+.accord input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
+.boutons { display: grid; gap: 10px; }
+.bouton {
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 16px; border-radius: 10px;
+  border: 1px solid var(--bord); background: var(--carte); color: var(--texte); font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.bouton:hover { border-color: var(--accent); }
+.bouton[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.etat { text-align: center; padding: 20px 0; }
+.etat .icone { font-size: 40px; line-height: 1; margin-bottom: 12px; }
+.ok { color: var(--vert); } .ko { color: var(--rouge); }
+footer { text-align: center; margin-top: 18px; }
