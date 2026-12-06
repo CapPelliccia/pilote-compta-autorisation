@@ -1,0 +1,125 @@
+/* Page de dépôt des justificatifs papier · charte « Pavillon noir ».
+   Toujours sombre, un seul bouton sable à l'écran (l'opération suivante), pas d'ombres, filets de 1 px. */
+:root {
+  color-scheme: dark;
+  --fond: #0B0B0A;
+  --surface: #151514;
+  --surface-2: #1F1E1B;
+  --surface-3: #24231F;
+  --bord: rgba(242, 237, 228, .08);
+  --texte: #F2EDE4;
+  --texte-2: #A39C90;
+  --texte-3: #8F887D;
+  --accent: #C8B499;
+  --accent-clair: #E2D3BC;
+  --accent-doux: rgba(200, 180, 153, .14);
+  --sur-accent: #0B0B0A;
+  --vert: #8FD6AC; --vert-plein: #6BC48F; --vert-fond: rgba(107, 196, 143, .14);
+  --orange: #EDBE76; --orange-fond: rgba(227, 169, 81, .14);
+  --rouge: #F08A73; --rouge-fond: rgba(229, 101, 75, .14);
+  --rayon: 20px;
+  --rayon-petit: 10px;
+  --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--fond); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.55 var(--police);
+  padding: max(20px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 560px; margin: 0 auto; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -.025em; line-height: 1.12; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; letter-spacing: -.01em; }
+p { margin: 0 0 10px; }
+.discret { color: var(--texte-2); }
+.petit { font-size: 12.5px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* En-tête : emblème et nom du cabinet */
+.marque { display: flex; align-items: center; gap: 12px; margin: 4px 4px 20px; }
+.marque img { width: 32px; height: 32px; flex-shrink: 0; }
+.marque .nom { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.marque .legende { font-size: 12.5px; color: var(--texte-3); }
+
+/* L'essentiel en face */
+.a-la-une {
+  position: relative; overflow: hidden; border-radius: 24px; margin-bottom: 16px; padding: 24px;
+  background: linear-gradient(135deg, #1A1916 0%, #121211 100%); box-shadow: inset 0 0 0 1px rgba(200, 180, 153, .16);
+}
+.a-la-une::after {
+  content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; pointer-events: none;
+  background: url("logo-pilote.svg") center / contain no-repeat; opacity: .06;
+}
+.a-la-une > * { position: relative; z-index: 1; }
+.surtitre { font-size: 14px; font-weight: 500; color: var(--accent); }
+.progression { height: 6px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin: 18px 0 8px; }
+.progression span { display: block; height: 100%; width: 0; background: var(--vert-plein); transition: width .4s; }
+.compteur { font-size: 13px; color: var(--texte-2); font-variant-numeric: tabular-nums; }
+
+/* Cartes */
+.carte { background: var(--surface); border-radius: var(--rayon); padding: 20px; margin-bottom: 16px; }
+.reperes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.reperes li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.reperes .icone {
+  width: 36px; height: 36px; border-radius: var(--rayon-petit); background: var(--accent-doux); color: var(--accent);
+  display: grid; place-items: center;
+}
+.reperes .icone.non { background: var(--surface-3); color: var(--texte-2); }
+.reperes strong { display: block; font-weight: 600; font-size: 14.5px; }
+.reperes span { color: var(--texte-2); font-size: 13.5px; }
+svg.trait { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Opérations */
+.titre-liste { font-size: 13px; font-weight: 500; color: var(--texte-3); margin: 24px 4px 10px; }
+.operation { background: var(--surface); border-radius: var(--rayon); padding: 18px; margin-bottom: 12px; box-shadow: inset 0 0 0 1px transparent; }
+.operation.suivante { box-shadow: inset 0 0 0 1px rgba(200, 180, 153, .28); }
+.operation .ligne { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.operation .libelle { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.operation .date { color: var(--texte-2); font-size: 13.5px; margin-top: 2px; }
+.operation .montant { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em; }
+.operation .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; }
+.operation input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.operation .etat { font-size: 13.5px; margin-top: 10px; color: var(--texte-2); min-height: 0; }
+.operation .etat:empty { display: none; }
+.operation .etat.erreur { color: var(--rouge); }
+.operation .pied { display: flex; justify-content: flex-end; margin-top: 12px; }
+.operation .pied .lien-discret { min-height: 32px; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.badge.vert { color: var(--vert); background: var(--vert-fond); }
+.badge.orange { color: var(--orange); background: var(--orange-fond); }
+.operation .badge { margin-top: 8px; }
+
+/* Raccourci iOS : installation, une seule fois */
+.raccourci .ligne-icone { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.raccourci .icone { width: 36px; height: 36px; border-radius: var(--rayon-petit); background: var(--accent-doux); color: var(--accent); display: grid; place-items: center; }
+.raccourci h2 { margin: 6px 0 6px; }
+.raccourci .boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+a.bouton { text-decoration: none; }
+.lien-discret { background: none; border: 0; padding: 0; font: inherit; font-size: 12.5px; color: var(--texte-2); text-decoration: underline; cursor: pointer; }
+
+/* Boutons : sable pour la seule action principale, neutre pour le reste */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: var(--surface-3); color: var(--texte);
+  min-height: 48px; padding: 0 18px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.bouton:active { background: #2D2B26; }
+.bouton.principal { background: var(--accent); color: var(--sur-accent); font-weight: 600; }
+.bouton.principal:active { background: var(--accent-clair); }
+.bouton[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+
+/* États pleine page */
+.etat-page { text-align: center; padding: 36px 20px; }
+.etat-page .rond { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 16px; }
+.etat-page .rond svg { width: 28px; height: 28px; }
+.etat-page .rond.ok { background: var(--vert-fond); color: var(--vert); }
+.etat-page .rond.ko { background: var(--rouge-fond); color: var(--rouge); }
+.etat-page h1 { font-size: 24px; }
+
+footer { display: flex; gap: 10px; align-items: flex-start; color: var(--texte-3); font-size: 12.5px; margin: 24px 4px 0; }
+footer svg.trait { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+@media (prefers-reduced-motion: reduce) { .progression span { transition: none; } }

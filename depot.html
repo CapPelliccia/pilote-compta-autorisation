@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0A">
+  <title>Tickets et factures papier à envoyer</title>
+  <link rel="icon" href="logo-pilote.svg">
+  <link rel="stylesheet" href="depot.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+  <symbol id="i-sans-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/><path d="M4 3.5 20 20.5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></symbol>
+  <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-non" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+</svg>
+<main>
+  <header class="marque">
+    <img src="logo-pilote.svg" alt="">
+    <div><div class="nom">Justificatifs papier</div><div class="legende" id="legende">Dépôt sécurisé</div></div>
+  </header>
+
+  <div class="carte" id="chargement"><p class="discret">Chargement de vos dépenses…</p></div>
+
+  <div class="carte etat-page" id="invalide" hidden>
+    <div class="rond ko"><svg class="trait"><use href="#i-non"/></svg></div>
+    <h1 id="invalide-titre">Lien introuvable</h1>
+    <p class="discret" id="invalide-texte">Ce lien n'est pas valide. Demandez à votre comptable de vous en renvoyer un.</p>
+  </div>
+
+  <div id="page" hidden>
+    <section class="a-la-une">
+      <div class="surtitre" id="surtitre">Justificatifs papier</div>
+      <h1 id="titre"></h1>
+      <p class="discret" id="explication"></p>
+      <div class="progression"><span id="barre"></span></div>
+      <div class="compteur" id="compteur"></div>
+    </section>
+
+    <section class="carte" id="fini" hidden>
+      <div class="etat-page" style="padding: 12px 0">
+        <div class="rond ok"><svg class="trait"><use href="#i-ok"/></svg></div>
+        <h1>Tout est envoyé, merci !</h1>
+        <p class="discret" id="fini-texte"></p>
+      </div>
+    </section>
+
+    <section class="carte raccourci" id="raccourci" hidden>
+      <div class="ligne-icone"><div class="icone"><svg class="trait"><use href="#i-scan"/></svg></div>
+        <div><h2 id="raccourci-titre">Le scanner de l'iPhone en un geste</h2>
+          <p class="discret" id="raccourci-texte"></p></div></div>
+      <div class="boutons">
+        <a class="bouton" id="raccourci-installer" href="#" target="_blank" rel="noopener">Installer</a>
+        <button class="bouton" type="button" id="raccourci-fait">C'est fait</button>
+      </div>
+    </section>
+
+    <div class="titre-liste" id="titre-liste">Dépenses à justifier</div>
+    <div id="operations"></div>
+
+    <section class="carte" id="aide" style="margin-top: 24px">
+      <h2>De quoi s'agit-il ?</h2>
+      <ul class="reperes">
+        <li><div class="icone"><svg class="trait"><use href="#i-ticket"/></svg></div>
+          <div><strong>Des tickets et des factures papier</strong>
+            <span>Le petit ticket de caisse ou de carte bancaire, ou la facture remise au comptoir : carburant, péage, restaurant, achat en magasin…</span></div></li>
+        <li><div class="icone non"><svg class="trait"><use href="#i-sans-mail"/></svg></div>
+          <div><strong>Pas un e-mail ni un PDF</strong>
+            <span id="aide-mail">Les factures reçues par e-mail sont déjà récupérées automatiquement. Celles-ci n'existent qu'en papier.</span></div></li>
+        <li><div class="icone"><svg class="trait"><use href="#i-scan"/></svg></div>
+          <div><strong>Un scan, et c'est joint</strong>
+            <span id="aide-photo">Touchez « Scanner la facture », photographiez le ticket à plat et validez : il devient un PDF joint à la bonne dépense.</span></div></li>
+      </ul>
+    </section>
+
+    <p class="discret petit" id="introuvable" style="margin: 8px 4px 0"></p>
+    <p style="margin: 8px 4px 0"><button class="lien-discret" type="button" id="sans-raccourci" hidden></button></p>
+    <footer>
+      <svg class="trait"><use href="#i-cadenas"/></svg>
+      <span id="confidentialite">Vos scans sont chiffrés sur ce téléphone avant l'envoi : seul votre comptable peut les lire.</span>
+    </footer>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="depot.js"></script>
+</body>
+</html>

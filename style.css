@@ -42,3 +42,4 @@ li.non::before { content: "✕"; color: var(--rouge); }
 .etat .icone { font-size: 40px; line-height: 1; margin-bottom: 12px; }
 .ok { color: var(--vert); } .ko { color: var(--rouge); }
 footer { text-align: center; margin-top: 18px; }
+

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="La Soute">
+  <title>La Soute</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <link rel="icon" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-valider" viewBox="0 0 24 24"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="m4.5 6.5 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-dossiers" viewBox="0 0 24 24"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/></symbol>
+  <symbol id="i-agents" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-suite" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-actualiser" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-partager" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M7.5 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-1.5"/></symbol>
+</svg>
+
+<header class="entete">
+  <a class="marque" href="#valider">
+    <img src="logo.svg" alt="">
+    <span class="nom"><span class="outil">La Soute</span><span class="societe">The Black Ship Market</span></span>
+  </a>
+  <button class="bouton-icone" id="actualiser" type="button" aria-label="Actualiser" hidden><svg class="trait"><use href="#i-actualiser"/></svg></button>
+</header>
+
+<div id="bandeau" class="bandeau" role="status" hidden></div>
+<main id="vue" aria-live="polite"><p class="discret chargement">Chargement…</p></main>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<nav class="onglets-bas" id="onglets" hidden>
+  <a href="#valider" data-onglet="valider"><svg class="trait"><use href="#i-valider"/></svg><span>À valider</span><b class="pastille" id="nb-valider" hidden></b></a>
+  <a href="#dossiers" data-onglet="dossiers"><svg class="trait"><use href="#i-dossiers"/></svg><span>Dossiers</span></a>
+  <a href="#agents" data-onglet="agents"><svg class="trait"><use href="#i-agents"/></svg><span>Agents</span></a>
+  <a href="#reglages" data-onglet="reglages"><svg class="trait"><use href="#i-reglages"/></svg><span>Réglages</span></a>
+</nav>
+
+<script src="../config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

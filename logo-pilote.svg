@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Gouvernail au moyeu en euro">
+  <!-- Emblème « La Barre » : gouvernail de huit poignées, moyeu en euro. Sable #C8B499. -->
+  <g stroke="#C8B499" stroke-linecap="round" fill="none">
+    <path d="M100 74V14M100 126v60M74 100H14M126 100h60M81.6 81.6L39.2 39.2M118.4 118.4l42.4 42.4M118.4 81.6l42.4-42.4M81.6 118.4l-42.4 42.4" stroke-width="9"/>
+    <circle cx="100" cy="100" r="60" stroke-width="12"/>
+    <circle cx="100" cy="100" r="26" stroke-width="9"/>
+    <path d="M108.5 91.5A12 12 0 1 0 108.5 108.5" stroke-width="5"/>
+    <path d="M86 97h15M86 104h15" stroke-width="4"/>
+  </g>
+  <g fill="#C8B499">
+    <circle cx="100" cy="14" r="8"/><circle cx="100" cy="186" r="8"/><circle cx="14" cy="100" r="8"/><circle cx="186" cy="100" r="8"/>
+    <circle cx="39.2" cy="39.2" r="8"/><circle cx="160.8" cy="160.8" r="8"/><circle cx="160.8" cy="39.2" r="8"/><circle cx="39.2" cy="160.8" r="8"/>
+  </g>
+</svg>
