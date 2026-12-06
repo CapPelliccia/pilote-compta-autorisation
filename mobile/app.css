@@ -135,7 +135,7 @@ a.ligne:active { background: var(--surface-2); }
 
 /* Formulaires */
 label { display: block; font-size: 13px; font-weight: 500; color: var(--gris); margin: 14px 0 6px; }
-input[type=text], input[type=email], textarea {
+input[type=text], input[type=email], input[type=password], textarea {
   width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--rayon-petit); background: var(--surface-2); color: var(--texte);
   font: inherit; font-size: 16px; box-shadow: inset 0 0 0 1px var(--bord);
 }
@@ -195,7 +195,7 @@ summary::-webkit-details-marker { display: none; }
 
 /* Onglets du bas */
 .onglets-bas {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 6px 8px env(safe-area-inset-bottom); background: rgba(15, 15, 14, .94); border-top: 1px solid var(--bord);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
@@ -210,3 +210,10 @@ summary::-webkit-details-marker { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .voyant.actif, .bouton-icone.tourne svg { animation: none; } }
+
+/* Onglet Claude */
+.copie { display: flex; gap: 8px; }
+.copie input { flex: 1; min-width: 0; font: 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+.consignes { padding-left: 20px; margin: 12px 0 0; color: var(--texte-2); }
+.consignes li { margin-bottom: 6px; }
+h2.section { font-size: 17px; margin: 22px 4px 10px; }

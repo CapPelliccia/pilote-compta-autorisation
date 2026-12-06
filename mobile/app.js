@@ -2,7 +2,10 @@
 // Le relais (fonction Supabase « mobile ») ne voit que des blocs chiffrés : la clé de cet iPhone lui est remise
 // à l'appairage, chiffrée par un échange ECDH lié au code affiché sur le Mac, et ne quitte jamais l'appareil.
 const RELAIS = window.PILOTE_MOBILE;
+// Connecteur Claude : la fonction « mcp », voisine de « mobile », lit elle-même les boîtes reliées ici (Mac éteint).
+const GESTION = RELAIS ? RELAIS.replace(/\/mobile\/?$/, "/mcp") + "/gestion" : "";
 const STOCKAGE = "la-soute";
+const STOCKAGE_CLAUDE = "la-soute-claude"; // adresse du connecteur, gardée sur cet iPhone seulement
 const HORS_LIGNE_APRES = 4 * 60 * 1000;
 const ACTUALISATION = 15 * 1000;
 
@@ -13,6 +16,8 @@ let modifie = false; // mail en cours de correction : on ne le remplace pas à l
 let dernierRendu = "";
 let minuterie = null;
 let ordresEnCours = 0;
+let claude = null; // { connecteur, mac_en_ligne, boites } lu sur la fonction « mcp »
+let erreurClaude = "";
 
 const $ = (id) => document.getElementById(id);
 const enc = (texte) => new TextEncoder().encode(texte);
@@ -109,8 +114,35 @@ async function api(chemin, options = {}) {
   return r.json();
 }
 
+async function gestion(chemin = "", options = {}) {
+  const r = await fetch(GESTION + chemin, {
+    ...options,
+    headers: { "content-type": "application/json", "x-pilote-appareil": `${session.appareil}.${session.jeton}` },
+  });
+  if (r.status === 401) {
+    oublier("Cet iPhone n'est plus relié. Relie-le à nouveau depuis les Réglages de La Soute sur le Mac.");
+    throw new Error("délié");
+  }
+  const donnees = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(donnees.erreur || `erreur ${r.status}`);
+  return donnees;
+}
+
+async function chargerClaude() {
+  try {
+    claude = await gestion();
+    erreurClaude = "";
+    if (!claude.connecteur) localStorage.removeItem(STOCKAGE_CLAUDE);
+  } catch (e) {
+    erreurClaude = e.message;
+  }
+  if (route().onglet === "claude") afficher(true);
+}
+
 function oublier(message) {
   localStorage.removeItem(STOCKAGE);
+  localStorage.removeItem(STOCKAGE_CLAUDE);
+  claude = null;
   session = null;
   etat = null;
   cleCache = null;
@@ -135,7 +167,8 @@ async function actualiser(montrer = false) {
     afficher();
   } catch (e) {
     if (session && montrer) toast(`Actualisation impossible : ${e.message}`, "erreur");
-    if (session && !etat) $("vue").innerHTML = `<div class="carte"><p>Le relais ne répond pas.</p><p class="discret">${h(e.message)}</p></div>`;
+    // L'onglet Claude ne dépend pas du Mac : on ne le remplace pas.
+    if (session && !etat && route().onglet !== "claude") $("vue").innerHTML = `<div class="carte"><p>Le relais ne répond pas.</p><p class="discret">${h(e.message)}</p></div>`;
   } finally {
     bouton.classList.remove("tourne");
   }
@@ -264,7 +297,7 @@ async function appairer(code) {
 
 function route() {
   const [onglet = "valider", ...reste] = location.hash.slice(1).split("/");
-  return { onglet: ["valider", "dossiers", "agents", "reglages"].includes(onglet) ? onglet : "valider", reste };
+  return { onglet: ["valider", "dossiers", "agents", "claude", "reglages"].includes(onglet) ? onglet : "valider", reste };
 }
 
 function afficher(forcer = false) {
@@ -273,8 +306,19 @@ function afficher(forcer = false) {
   $("actualiser").hidden = false;
   const { onglet, reste } = route();
   document.querySelectorAll("[data-onglet]").forEach((a) => a.classList.toggle("actif", a.dataset.onglet === onglet));
+  if (onglet === "claude") { // ne dépend pas du Mac
+    $("bandeau").hidden = true;
+    if (document.getElementById("form-boite") && !forcer) return; // saisie en cours : on ne l'efface pas
+    const html = ecranClaude();
+    if (html !== dernierRendu || forcer) {
+      dernierRendu = html;
+      $("vue").innerHTML = html;
+    }
+    return;
+  }
   if (!etat) {
-    $("vue").innerHTML = `<div class="carte"><p>En attente du Mac…</p><p class="discret">Il publie son état dans les 10 secondes s'il est allumé avec La Soute ouverte.</p></div>`;
+    $("vue").innerHTML = `<div class="carte"><p>En attente du Mac…</p><p class="discret">Il publie son état dans les 10 secondes s'il est allumé avec La Soute ouverte.</p>
+      <p class="discret">Tes boîtes mail restent lisibles par Claude sans le Mac : <a href="#claude">onglet Claude</a>.</p></div>`;
     return;
   }
   const nb = etat.validations.length;
@@ -486,6 +530,78 @@ function ecranAgents() {
         <div class="quand">${dateFr(j.quand)}</div></div></li>`).join("") || `<li><span></span><div class="discret">Rien pour l'instant.</div></li>`}</ul>`;
 }
 
+function ecranClaude() {
+  if (!claude) {
+    if (!erreurClaude) chargerClaude();
+    return `<div class="titre-ecran"><h1>Claude</h1></div>
+      <div class="carte">${erreurClaude ? `<p>Le connecteur ne répond pas.</p><p class="discret">${h(erreurClaude)}</p>
+        <button class="bouton large" type="button" data-action="recharger-claude">Réessayer</button>` : `<p class="discret">Chargement…</p>`}</div>`;
+  }
+  const url = localStorage.getItem(STOCKAGE_CLAUDE);
+  let connecteur;
+  if (claude.connecteur && url) {
+    connecteur = `<label for="url-claude">Adresse du connecteur</label>
+      <div class="copie"><input type="text" id="url-claude" value="${h(url)}" readonly spellcheck="false">
+        <button class="bouton" type="button" data-action="copier-claude">Copier</button></div>
+      <p class="discret petit">Secrète : quiconque la connaît peut lire tes mails. Ne la colle que dans Claude.</p>
+      <ol class="consignes petit">
+        <li>Copie l'adresse.</li>
+        <li>Dans Safari, ouvre <strong>claude.ai</strong> › Paramètres › Connecteurs › <strong>Ajouter un connecteur personnalisé</strong>. Nom : « Dossiers et mails », URL : l'adresse copiée, réglages OAuth vides.</li>
+        <li>Dans l'app Claude, active « Dossiers et mails » dans le menu des outils d'une conversation, puis demande par exemple « Trouve le dernier mail de ma banque dans ma boîte perso ».</li>
+      </ol>`;
+  } else if (claude.connecteur) {
+    connecteur = `<p><span class="badge vert">Actif</span></p>
+      <p class="discret">L'adresse a été créée sur le Mac. Pour l'afficher ici, crée-en une nouvelle : l'ancienne cessera de marcher et il faudra la remplacer dans Claude.</p>`;
+  } else {
+    connecteur = `<p class="discret">Crée l'adresse secrète à donner à l'app Claude : elle lui permet de lire les boîtes reliées ci-dessous.</p>
+      <button class="bouton principal large" type="button" data-action="creer-claude">Créer l'adresse du connecteur</button>`;
+  }
+  const actionsConnecteur = claude.connecteur ? `<div class="pile">
+      <button class="bouton large" type="button" data-action="creer-claude">Nouvelle adresse</button>
+      <button class="bouton danger large" type="button" data-action="couper-claude">Couper l'accès de Claude</button></div>` : "";
+  const boites = claude.boites.map((b) => `<div class="ligne"><div class="corps"><div class="principal">${h(b.adresse)}</div>
+      <div class="second">${b.erreur ? `<span style="color:var(--rouge)">${h(b.erreur)}</span>` : b.derniere_lecture ? `Lue le ${dateFr(b.derniere_lecture.slice(0, 10))} à ${heure(b.derniere_lecture)}` : "Jamais lue"}</div></div>
+      <div class="actions"><button class="bouton mini danger" type="button" data-action="retirer-boite" data-id="${b.id}" data-adresse="${h(b.adresse)}">Retirer</button></div></div>`).join("");
+  return `<div class="titre-ecran"><h1>Claude</h1>
+      <p class="discret">L'app Claude lit tes boîtes mail, en lecture seule, même quand le Mac est éteint.</p></div>
+    <div class="carte"><h2>Connecteur</h2>${connecteur}${actionsConnecteur}</div>
+    <h2 class="section">Boîtes reliées</h2>
+    ${boites ? `<div class="liste">${boites}</div>` : `<p class="discret">Aucune boîte reliée pour l'instant.</p>`}
+    <form class="carte" id="form-boite" autocomplete="off">
+      <h2>Relier une boîte</h2>
+      <label for="adresse-boite">Adresse mail</label>
+      <input type="email" id="adresse-boite" name="adresse" required autocapitalize="off" autocorrect="off" placeholder="prenom.nom@gmail.com">
+      <label for="mdp-boite">Mot de passe d'application</label>
+      <input type="password" id="mdp-boite" name="mot_de_passe" required autocomplete="new-password" placeholder="16 lettres">
+      <p class="discret petit">Pas ton mot de passe habituel : crée-en un sur <strong>myaccount.google.com/apppasswords</strong>, connecté au compte de cette boîte (la validation en deux étapes doit être active).</p>
+      <label for="serveur-boite">Serveur IMAP</label>
+      <input type="text" id="serveur-boite" name="serveur" value="imap.gmail.com" required autocapitalize="off" autocorrect="off">
+      <p class="discret petit">imap.gmail.com pour Gmail et Google Workspace.</p>
+      <div class="pile"><button class="bouton ${claude.connecteur ? "principal " : ""}large" type="submit" data-action="relier-boite">Relier la boîte</button></div>
+    </form>
+    <p class="discret petit">Le mot de passe est vérifié auprès du serveur, puis chiffré dans ton Supabase ; il n'est plus jamais affiché.
+      ${claude.mac_en_ligne ? "Le Mac est allumé : Claude a aussi accès aux dossiers comptables." : "Mac éteint : Claude n'a que les boîtes mail (les dossiers comptables reviennent quand le Mac est allumé)."}</p>`;
+}
+
+async function relierBoite(bouton) {
+  const f = $("form-boite");
+  if (!f.reportValidity()) return;
+  bouton.disabled = true;
+  toast("Vérification de la boîte…");
+  try {
+    claude = await gestion("/boites", {
+      method: "POST",
+      body: JSON.stringify({ adresse: f.adresse.value.trim(), mot_de_passe: f.mot_de_passe.value, serveur: f.serveur.value.trim() }),
+    });
+    toast("Boîte reliée : Claude peut la lire.", "ok");
+    afficher(true);
+  } catch (e) {
+    toast(`Boîte non reliée : ${e.message}`, "erreur");
+  } finally {
+    bouton.disabled = false;
+  }
+}
+
 function ecranReglages() {
   const notifications = etat.notifications;
   const pushPossible = "PushManager" in window && "serviceWorker" in navigator;
@@ -553,9 +669,44 @@ async function agir(bouton) {
     ecranAppairage();
     return;
   }
+  if (action === "relier-boite") return relierBoite(bouton);
+  if (action === "copier-claude") {
+    const champ = $("url-claude");
+    champ.select();
+    try {
+      await navigator.clipboard.writeText(champ.value);
+    } catch {
+      document.execCommand("copy");
+    }
+    toast("Adresse copiée.", "ok");
+    return;
+  }
   bouton.disabled = true;
   try {
-    if (["valider", "enregistrer", "ia", "annuler", "preparer_lot"].includes(action)) {
+    if (action === "recharger-claude") {
+      erreurClaude = "";
+      claude = null;
+      afficher(true);
+    } else if (action === "creer-claude") {
+      if (claude.connecteur && !confirm("Créer une nouvelle adresse ? L'actuelle cessera aussitôt de fonctionner : il faudra la remplacer dans Claude.")) return;
+      const { url } = await gestion("/connecteur", { method: "POST" });
+      localStorage.setItem(STOCKAGE_CLAUDE, url);
+      claude.connecteur = true;
+      toast("Adresse créée : copie-la dans Claude.", "ok");
+      afficher(true);
+    } else if (action === "couper-claude") {
+      if (!confirm("Couper l'accès de Claude ? Le connecteur ne pourra plus rien lire.")) return;
+      await gestion("/connecteur", { method: "DELETE" });
+      localStorage.removeItem(STOCKAGE_CLAUDE);
+      claude.connecteur = false;
+      toast("Accès de Claude coupé.", "ok");
+      afficher(true);
+    } else if (action === "retirer-boite") {
+      if (!confirm(`Retirer ${bouton.dataset.adresse} ? Claude ne pourra plus la lire, et son mot de passe est effacé.`)) return;
+      claude = await gestion(`/boites?id=${bouton.dataset.id}`, { method: "DELETE" });
+      toast("Boîte retirée.", "ok");
+      afficher(true);
+    } else if (["valider", "enregistrer", "ia", "annuler", "preparer_lot"].includes(action)) {
       const mail = champsMail();
       if (action === "valider") {
         const f = $("form-mail");
@@ -606,6 +757,8 @@ async function agir(bouton) {
       await ordonner("delier");
       oublier("iPhone délié.");
     }
+  } catch (e) {
+    if (session) toast(e.message, "erreur");
   } finally {
     bouton.disabled = false;
   }
@@ -627,6 +780,8 @@ document.addEventListener("submit", (e) => {
       return;
     }
     appairer(code);
+  } else if (e.target.id === "form-boite") {
+    agir(e.target.querySelector('[data-action="relier-boite"]'));
   } else if (e.target.id === "form-mail") {
     agir(e.target.querySelector('[data-action="valider"]'));
   }
