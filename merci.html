@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Autorisation</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0A">
+  <link rel="icon" href="logo-pilote.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
+  <header class="marque">
+    <img src="logo-pilote.svg" alt="">
+    <div><div class="nom">Autorisation d'accès</div><div class="legende">Lecture seule · révocable à tout moment</div></div>
+  </header>
   <div class="carte"><div class="etat">
-    <div class="icone" id="icone"></div>
+    <div class="rond" id="icone"><svg viewBox="0 0 24 24"><path id="trace" d=""/></svg></div>
     <h1 id="titre"></h1>
     <p class="discret" id="texte"></p>
   </div></div>
@@ -27,8 +34,8 @@
   const [titre, texte] = p.get("ok")
     ? ["Merci, c'est fait !", `${p.get("cabinet") || "Votre comptable"} peut maintenant récupérer vos factures. Vous pouvez fermer cette page.`]
     : erreurs[p.get("erreur")] || erreurs.echange;
-  document.getElementById("icone").textContent = p.get("ok") ? "✓" : "!";
-  document.getElementById("icone").className = "icone " + (p.get("ok") ? "ok" : "ko");
+  document.getElementById("trace").setAttribute("d", p.get("ok") ? "m5 12.5 4.5 4.5L19 7.5" : "M12 7v6M12 16.5v.5");
+  document.getElementById("icone").className = "rond " + (p.get("ok") ? "ok" : "ko");
   document.getElementById("titre").textContent = titre;
   document.getElementById("texte").textContent = texte;
 </script>

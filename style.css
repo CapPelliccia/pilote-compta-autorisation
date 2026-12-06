@@ -1,45 +1,89 @@
+/* Pages publiques de l'invitation (autorisation de lecture, confirmation, confidentialité) · charte « Pavillon noir ».
+   Toujours sombre, un seul bouton sable à l'écran, pas d'ombres, filets de 1 px, icônes au trait. */
 :root {
-  --fond: #f4f6f9; --carte: #ffffff; --texte: #1b2330; --texte-2: #5a6474; --bord: #e2e6ec;
-  --accent: #2456d6; --vert: #18794e; --vert-fond: #e5f5ec; --rouge: #b42318; --rouge-fond: #fdecea;
-  --orange-fond: #fff4e5; --orange: #8a4b00;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #0f131a; --carte: #171c25; --texte: #e8ecf3; --texte-2: #9aa4b4; --bord: #2a313f;
-    --accent: #7ea4ff; --vert: #4cc38a; --vert-fond: #12301f; --rouge: #ff8a80; --rouge-fond: #3d1a18;
-    --orange-fond: #3a2a12; --orange: #f2b46b;
-  }
+  color-scheme: dark;
+  --fond: #0B0B0A; --surface: #151514; --surface-2: #1F1E1B; --surface-3: #24231F;
+  --bord: rgba(242, 237, 228, .08);
+  --texte: #F2EDE4; --texte-2: #A39C90; --texte-3: #8F887D;
+  --accent: #C8B499; --accent-clair: #E2D3BC; --accent-doux: rgba(200, 180, 153, .14); --sur-accent: #0B0B0A;
+  --vert: #8FD6AC; --vert-fond: rgba(107, 196, 143, .14);
+  --orange: #EDBE76; --orange-fond: rgba(227, 169, 81, .14);
+  --rouge: #F08A73; --rouge-fond: rgba(229, 101, 75, .14);
+  --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", sans-serif;
+  --coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --croix: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--fond); -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--fond); color: var(--texte);
-  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  padding: 32px 16px 48px;
+  margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.55 var(--police); -webkit-font-smoothing: antialiased;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
 }
 main { max-width: 600px; margin: 0 auto; }
-.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; padding: 28px; }
-h1 { font-size: 23px; line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em; }
-h2 { font-size: 15px; margin: 22px 0 8px; }
+h1 { font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: -.025em; margin: 6px 0 10px; }
+h2 { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+h2:first-child { margin-top: 0; }
 p { margin: 0 0 12px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code { font-size: 13px; background: var(--surface-3); padding: 1px 6px; border-radius: 6px; }
 .discret { color: var(--texte-2); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* En-tête : emblème, sans nom de logiciel */
+.marque { display: flex; align-items: center; gap: 12px; margin: 4px 4px 20px; }
+.marque img { width: 32px; height: 32px; flex-shrink: 0; }
+.marque .nom { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.marque .legende { font-size: 12.5px; color: var(--texte-3); }
+
+/* L'essentiel en face */
+.a-la-une {
+  position: relative; overflow: hidden; border-radius: 24px; margin-bottom: 16px; padding: 24px;
+  background: linear-gradient(135deg, #1A1916 0%, #121211 100%); box-shadow: inset 0 0 0 1px rgba(200, 180, 153, .16);
+}
+.a-la-une::after {
+  content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; pointer-events: none;
+  background: url("logo-pilote.svg") center / contain no-repeat; opacity: .06;
+}
+.a-la-une > * { position: relative; z-index: 1; }
+.surtitre { font-size: 14px; font-weight: 500; color: var(--accent); }
+
+.carte { background: var(--surface); border-radius: 20px; padding: 24px; margin-bottom: 16px; }
+
+/* Listes : coche verte, croix rouille, au trait */
 ul { margin: 0; padding-left: 0; list-style: none; }
-li { padding: 5px 0 5px 28px; position: relative; }
-li.oui::before, li.non::before { position: absolute; left: 0; top: 5px; font-weight: 700; width: 20px; text-align: center; }
-li.oui::before { content: "✓"; color: var(--vert); }
-li.non::before { content: "✕"; color: var(--rouge); }
-.avertissement { background: var(--orange-fond); color: var(--orange); border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 18px 0; }
-.accord { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 18px; font-size: 15px; cursor: pointer; }
-.accord input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
+li { padding: 6px 0 6px 32px; position: relative; }
+li.oui::before, li.non::before {
+  content: ""; position: absolute; left: 0; top: 6px; width: 22px; height: 22px; border-radius: 7px;
+  -webkit-mask: var(--coche) center / 15px no-repeat; mask: var(--coche) center / 15px no-repeat;
+}
+li.oui::before { background: var(--vert); }
+li.non::before { background: var(--rouge); -webkit-mask-image: var(--croix); mask-image: var(--croix); }
+
+.avertissement { background: var(--orange-fond); color: var(--orange); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 18px 0; }
+.avertissement strong { color: var(--texte); }
+.accord { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 18px; font-size: 15px; cursor: pointer; }
+.accord input { width: 22px; height: 22px; margin-top: 1px; flex-shrink: 0; accent-color: var(--accent); }
+
+/* Boutons : sable pour la seule action principale, neutre pour le reste */
 .boutons { display: grid; gap: 10px; }
 .bouton {
-  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 16px; border-radius: 10px;
-  border: 1px solid var(--bord); background: var(--carte); color: var(--texte); font: inherit; font-weight: 600;
-  text-decoration: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 18px; border-radius: 14px;
+  border: 0; background: var(--surface-3); color: var(--texte); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.bouton:hover { border-color: var(--accent); }
+.bouton:hover { background: #2D2B26; }
+.bouton.principal { background: var(--accent); color: var(--sur-accent); font-weight: 600; }
+.bouton.principal:hover { background: var(--accent-clair); }
+.bouton .logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #fff; flex-shrink: 0; }
 .bouton[aria-disabled="true"] { opacity: .45; pointer-events: none; }
-.etat { text-align: center; padding: 20px 0; }
-.etat .icone { font-size: 40px; line-height: 1; margin-bottom: 12px; }
-.ok { color: var(--vert); } .ko { color: var(--rouge); }
-footer { text-align: center; margin-top: 18px; }
 
+/* États pleine page (lien invalide, merci) */
+.etat { text-align: center; padding: 20px 0 8px; }
+.etat .rond { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 16px; }
+.etat .rond svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.etat .rond.ok { background: var(--vert-fond); color: var(--vert); }
+.etat .rond.ko { background: var(--rouge-fond); color: var(--rouge); }
+.etat h1 { font-size: 23px; }
+
+footer { text-align: center; margin-top: 20px; color: var(--texte-3); font-size: 13px; }
