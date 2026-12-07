@@ -539,7 +539,10 @@ function ecranClaude() {
   }
   const url = localStorage.getItem(STOCKAGE_CLAUDE);
   let connecteur;
-  if (claude.connecteur && url) {
+  if (claude.connecteur && url && !url.includes(".functions.supabase.co/")) {
+    // Adresse d'avant (domaine principal) : claude.ai la croit protégée et ne la branche jamais.
+    connecteur = `<p class="discret">Cette adresse ne marche pas avec l'app Claude. Touche « Nouvelle adresse », puis remplace-la dans Claude.</p>`;
+  } else if (claude.connecteur && url) {
     connecteur = `<label for="url-claude">Adresse du connecteur</label>
       <div class="copie"><input type="text" id="url-claude" value="${h(url)}" readonly spellcheck="false">
         <button class="bouton" type="button" data-action="copier-claude">Copier</button></div>
@@ -572,7 +575,7 @@ function ecranClaude() {
       <label for="adresse-boite">Adresse mail</label>
       <input type="email" id="adresse-boite" name="adresse" required autocapitalize="off" autocorrect="off" placeholder="prenom.nom@gmail.com">
       <label for="mdp-boite">Mot de passe d'application</label>
-      <input type="password" id="mdp-boite" name="mot_de_passe" required autocomplete="new-password" placeholder="16 lettres">
+      <input type="text" id="mdp-boite" name="code_application" class="cle-application" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="abcd efgh ijkl mnop">
       <p class="discret petit">Pas ton mot de passe habituel : crée-en un sur <strong>myaccount.google.com/apppasswords</strong>, connecté au compte de cette boîte (la validation en deux étapes doit être active).</p>
       <label for="serveur-boite">Serveur IMAP</label>
       <input type="text" id="serveur-boite" name="serveur" value="imap.gmail.com" required autocapitalize="off" autocorrect="off">
@@ -586,12 +589,17 @@ function ecranClaude() {
 async function relierBoite(bouton) {
   const f = $("form-boite");
   if (!f.reportValidity()) return;
+  const cle = f.code_application.value.replace(/\s+/g, "");
+  if (/gmail|googlemail/.test(f.serveur.value) && !/^[a-zA-Z]{16}$/.test(cle)) {
+    toast(`Un mot de passe d'application Gmail compte 16 lettres ; celui saisi fait ${cle.length} caractères. Colle celui créé sur myaccount.google.com/apppasswords.`, "erreur");
+    return;
+  }
   bouton.disabled = true;
   toast("Vérification de la boîte…");
   try {
     claude = await gestion("/boites", {
       method: "POST",
-      body: JSON.stringify({ adresse: f.adresse.value.trim(), mot_de_passe: f.mot_de_passe.value, serveur: f.serveur.value.trim() }),
+      body: JSON.stringify({ adresse: f.adresse.value.trim(), mot_de_passe: cle, serveur: f.serveur.value.trim() }),
     });
     toast("Boîte reliée : Claude peut la lire.", "ok");
     afficher(true);
